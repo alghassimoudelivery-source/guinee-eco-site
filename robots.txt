@@ -1,0 +1,7 @@
+# Préversion de présentation : pas d'indexation.
+# À la mise en ligne définitive, remplacer par :
+# User-agent: *
+# Allow: /
+# Sitemap: https://guinee-eco.com/sitemap.xml
+User-agent: *
+Disallow: /
