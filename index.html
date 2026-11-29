@@ -44,6 +44,7 @@
 
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700;6..72,800&family=Source+Sans+3:wght@400;600;700&family=Archivo:wdth,wght@100..125,800&display=swap" rel="stylesheet">
 <style>
@@ -628,9 +629,9 @@ addEventListener('scroll',()=>{const s=document.querySelector('.story');if(s){co
 /* bandeau cookies : la mesure d'audience et la publicité ne se chargent qu'après accord (voir emplacements dans <head>) */
 function cookieBar(){let c=null;try{c=localStorage.getItem('ge-consent')}catch(e){}if(c){window.geConsent=c;return}const b=document.createElement('div');b.className='ckbar';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');b.innerHTML='<p>Guinée Eco utilise des cookies pour mesurer l\'audience et afficher des publicités. <a href="#cookies">En savoir plus</a></p><div><button class="btn bo" data-ck="refuse">Refuser</button><button class="btn b2" data-ck="accept">Accepter</button></div>';document.body.appendChild(b);b.onclick=e=>{const k=e.target.dataset.ck;if(!k)return;try{localStorage.setItem('ge-consent',k)}catch(x){}window.geConsent=k;b.remove()}}
 /* démo habillage */
-const setSkin=on=>{document.documentElement.classList.toggle('skin',on);try{localStorage.setItem('ge-skin',on?'1':'0')}catch(e){}};
+const setSkin=on=>{document.documentElement.classList.toggle('skin',on);try{sessionStorage.setItem('ge-skin',on?'1':'0');localStorage.removeItem('ge-skin')}catch(e){}};
 /* habillage affiché par défaut ; ?habillage=0 ou le bouton « désactiver » le retire */
-{let on=true;try{if(localStorage.getItem('ge-skin')==='0')on=false}catch(e){}if(/[?&]habillage=1/.test(location.search))on=true;if(/[?&]habillage=0/.test(location.search))on=false;document.documentElement.classList.toggle('skin',on)}
+{let on=true;try{localStorage.removeItem('ge-skin');if(sessionStorage.getItem('ge-skin')==='0')on=false}catch(e){}if(/[?&]habillage=1/.test(location.search))on=true;if(/[?&]habillage=0/.test(location.search))on=false;document.documentElement.classList.toggle('skin',on)}
 document.addEventListener('click',e=>{const k=e.target.closest('[data-skin]');if(k){setSkin(true);location.hash='accueil';window.scrollTo(0,0);toast('Démo de l\'habillage activée')}});
 document.getElementById('skinOff').onclick=()=>{setSkin(false);toast('Démo de l\'habillage désactivée')};
 cookieBar();
