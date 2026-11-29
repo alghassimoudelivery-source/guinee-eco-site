@@ -3,7 +3,13 @@
 Préversion statique présentée au client (mise en page de quotidien économique, identité Guinée Eco).
 Déployée sur Hostinger. Site réalisé par [ConforDev](https://confordev.com).
 
-- `index.html` : page d'accueil (pages En continu, Mes articles, Abonnement, Publicité via #ancres)
+- `index.html` : toutes les pages du prototype, par ancres (#article-1, #mines, #recherche, #marches, #direct,
+  #journal, #connexion, #abonnement, #publicite, #contact, #newsletters, #podcasts, #videos, #dossiers,
+  #mentions-legales, #confidentialite, #cookies, #charte, #plan-du-site, #en-continu, #mes-articles)
+- Liens des réseaux sociaux et des boutons App Store / Google Play : objets `SOCIAL` et `STORES` en haut du script
+- Emplacements publicitaires : blocs `.ad` (commentaire « EMPLACEMENT PUBLICITAIRE ») sur l'accueil, les rubriques et les articles
+- Bandeau cookies : le choix est dans `window.geConsent` (charger GA/AdSense seulement si « accept »)
+- Sur WordPress, chaque page et article deviendra une vraie URL (/AAAA/MM/JJ/slug/) avec sitemap complet
 - Emplacements Google Analytics / AdSense : commentaires dans `<head>` de `index.html`
 - `ads.txt` : à compléter avec la ligne AdSense
 - `robots.txt` et `<meta name="robots">` : bloquent l'indexation tant que c'est une préversion
