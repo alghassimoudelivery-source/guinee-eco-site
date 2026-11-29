@@ -1,0 +1,6 @@
+# Préversion : toujours servir la dernière version de la page (pas de cache du HTML)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt|xml|webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
