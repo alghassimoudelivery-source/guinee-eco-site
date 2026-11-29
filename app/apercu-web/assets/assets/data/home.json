@@ -1,0 +1,46 @@
+{
+ "lead": 1,
+ "selection": [
+  3,
+  12,
+  13,
+  14,
+  15
+ ],
+ "mines": [
+  11,
+  16,
+  21,
+  26,
+  17
+ ],
+ "ideas": [
+  19,
+  20
+ ],
+ "popular": [
+  2,
+  9,
+  11,
+  17,
+  18
+ ],
+ "podcasts": [
+  {
+   "articleId": 14,
+   "duration": "32 min"
+  },
+  {
+   "articleId": 9,
+   "duration": "24 min"
+  },
+  {
+   "articleId": 15,
+   "duration": "18 min"
+  },
+  {
+   "articleId": 23,
+   "duration": "27 min"
+  }
+ ]
+}

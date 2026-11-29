@@ -1,0 +1,66 @@
+[
+ {
+  "slug": "la-selection",
+  "name": "La Sélection"
+ },
+ {
+  "slug": "idees",
+  "name": "Idées"
+ },
+ {
+  "slug": "economie",
+  "name": "Économie"
+ },
+ {
+  "slug": "politique-eco",
+  "name": "Politique éco"
+ },
+ {
+  "slug": "mines",
+  "name": "Mines"
+ },
+ {
+  "slug": "entreprises",
+  "name": "Entreprises"
+ },
+ {
+  "slug": "finance-marches",
+  "name": "Finance - Marchés"
+ },
+ {
+  "slug": "energie",
+  "name": "Énergie"
+ },
+ {
+  "slug": "agriculture",
+  "name": "Agriculture"
+ },
+ {
+  "slug": "afrique-monde",
+  "name": "Afrique - Monde"
+ },
+ {
+  "slug": "tech-telecoms",
+  "name": "Tech - Télécoms"
+ },
+ {
+  "slug": "start-up",
+  "name": "Start-up"
+ },
+ {
+  "slug": "regions",
+  "name": "Régions"
+ },
+ {
+  "slug": "patrimoine",
+  "name": "Patrimoine"
+ },
+ {
+  "slug": "emploi",
+  "name": "Emploi"
+ },
+ {
+  "slug": "week-end",
+  "name": "Week-end"
+ }
+]
