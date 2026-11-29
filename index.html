@@ -43,6 +43,7 @@
 
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700;6..72,800&family=Source+Sans+3:wght@400;600;700&family=Archivo:wdth,wght@100..125,800&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +53,7 @@
    COLOUR blanc / anthracite la nuit, encre noire, vert drapeau pour les rubriques, jaune drapeau pour S'abonner
    TYPE Newsreader (titres) + Source Sans 3 (texte)
    LAYOUT ordinateur : colonne principale | En continu | colonne pub ; téléphone : une colonne, menu plein écran */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#121212,#f1f1f1);--mute:light-dark(#5d5d5d,#b3b3b3);--line:light-dark(#e2e2e2,#3a3a3a);--soft:light-dark(#f4f4f4,#2a2a2a);--pill:light-dark(#ececec,#3a3a3a);--k:light-dark(#00804f,#3fcf8e);--y:#FCD116;--red:#CE1126;--up:light-dark(#00804f,#3fcf8e);--dn:light-dark(#c4122a,#ff6b6b)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#121212,#f1f1f1);--mute:light-dark(#5d5d5d,#b3b3b3);--line:light-dark(#e2e2e2,#3a3a3a);--soft:light-dark(#f4f4f4,#2a2a2a);--pill:light-dark(#ececec,#3a3a3a);--k:light-dark(#00804f,#3fcf8e);--y:#FCD116;--red:#CE1126;--up:light-dark(#00804f,#3fcf8e);--dn:light-dark(#c4122a,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;margin:0;overflow-x:clip}
@@ -620,7 +621,7 @@ document.getElementById('burg').onclick=openM;document.getElementById('burg2').o
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menu.hidden=true;document.body.style.overflow=''}});
 document.getElementById('nlf').addEventListener('submit',e=>{e.preventDefault();document.getElementById('nlok').hidden=false});
 const th=document.getElementById('thm');const setT=d=>{document.documentElement.dataset.theme=d?'dark':'light';th.textContent=d?'Mode clair':'Mode sombre';try{localStorage.setItem('ge-theme',d?'dark':'light')}catch(e){}};
-let dark=matchMedia('(prefers-color-scheme: dark)').matches;try{const s=localStorage.getItem('ge-theme');if(s){dark=s==='dark';document.documentElement.dataset.theme=s}}catch(e){}th.textContent=dark?'Mode clair':'Mode sombre';th.onclick=()=>{dark=!dark;setT(dark)};
+let dark=false; /* mode clair par défaut, mode sombre seulement si le lecteur le choisit */try{const s=localStorage.getItem('ge-theme');if(s){dark=s==='dark';document.documentElement.dataset.theme=s}}catch(e){}th.textContent=dark?'Mode clair':'Mode sombre';th.onclick=()=>{dark=!dark;setT(dark)};
 /* barre de progression de lecture et retour en haut */
 const prog=document.createElement('div');prog.className='prog';document.body.appendChild(prog);const top=document.createElement('button');top.className='totop';top.setAttribute('aria-label','Retour en haut');top.textContent='↑';top.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(top);
 addEventListener('scroll',()=>{const s=document.querySelector('.story');if(s){const r=s.getBoundingClientRect();prog.style.width=Math.min(100,Math.max(0,(-r.top)/(r.height-innerHeight)*100))+'%'}else prog.style.width=0;top.classList.toggle('show',scrollY>900)},{passive:true});
