@@ -1,0 +1,73 @@
+{
+ "quotes": [
+  {
+   "name": "USD/GNF",
+   "value": "8 652,10",
+   "change": "+0,08 %",
+   "up": true,
+   "raw": 8652.1
+  },
+  {
+   "name": "EUR/GNF",
+   "value": "9 478,40",
+   "change": "-0,21 %",
+   "up": false,
+   "raw": 9478.4
+  },
+  {
+   "name": "Or (once)",
+   "value": "2 641,30 $",
+   "change": "+0,42 %",
+   "up": true,
+   "raw": null
+  },
+  {
+   "name": "Bauxite (t)",
+   "value": "74,00 $",
+   "change": "+1,20 %",
+   "up": true,
+   "raw": null
+  },
+  {
+   "name": "Fer 62 % (t)",
+   "value": "103,50 $",
+   "change": "-0,64 %",
+   "up": false,
+   "raw": null
+  },
+  {
+   "name": "Pétrole Brent",
+   "value": "72,85 $",
+   "change": "-0,31 %",
+   "up": false,
+   "raw": null
+  },
+  {
+   "name": "BRVM Composite",
+   "value": "271,42",
+   "change": "+0,50 %",
+   "up": true,
+   "raw": null
+  },
+  {
+   "name": "Cajou (t)",
+   "value": "1 180 $",
+   "change": "+2,10 %",
+   "up": true,
+   "raw": null
+  },
+  {
+   "name": "Riz importé (sac 50 kg)",
+   "value": "395 000 GNF",
+   "change": "+0,90 %",
+   "up": true,
+   "raw": null
+  }
+ ],
+ "rates": {
+  "GNF": 1,
+  "USD": 8652.1,
+  "EUR": 9478.4,
+  "XOF": 14.45
+ }
+}

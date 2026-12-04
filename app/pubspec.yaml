@@ -1,0 +1,80 @@
+name: guinee_eco
+description: "Guinée Eco : l'application d'actualité économique de la Guinée. Réalisée par ConforDev."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_svg: ^2.0.10
+  shared_preferences: ^2.3.2
+  share_plus: ^10.0.0
+  url_launcher: ^6.3.0
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/
+    - assets/illustrations/
+    - assets/brand/logo-blanc.png
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo-800.ttf
+          weight: 800
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader-500.ttf
+          weight: 500
+        - asset: assets/fonts/Newsreader-700.ttf
+          weight: 700
+        - asset: assets/fonts/Newsreader-800.ttf
+          weight: 800
+    - family: SourceSans3
+      fonts:
+        - asset: assets/fonts/SourceSans3-400.ttf
+          weight: 400
+        - asset: assets/fonts/SourceSans3-600.ttf
+          weight: 600
+        - asset: assets/fonts/SourceSans3-700.ttf
+          weight: 700
+
+# Icône de l'application (dart run flutter_launcher_icons)
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/brand/icon-1024.png"
+  adaptive_icon_background: "#082F87"
+  adaptive_icon_foreground: "assets/brand/icon-foreground-1024.png"
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/brand/icon-1024.png"
+    background_color: "#082F87"
+    theme_color: "#082F87"
+
+# Écran de démarrage natif (dart run flutter_native_splash:create)
+flutter_native_splash:
+  color: "#082F87"
+  image: assets/brand/splash-symbol.png
+  color_dark: "#061D52"
+  image_dark: assets/brand/splash-symbol-dark.png
+  android_12:
+    color: "#082F87"
+    image: assets/brand/splash-symbol-android12.png
+    color_dark: "#061D52"
+    image_dark: assets/brand/splash-symbol-android12-dark.png
+  web: true
