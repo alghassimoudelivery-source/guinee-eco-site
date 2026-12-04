@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import 'account_screen.dart';
 import 'categories_screen.dart';
 import 'home_screen.dart';
@@ -34,7 +35,10 @@ class _ShellState extends State<Shell> {
     setState(() => tab = i);
   }
 
-  Widget _nav(int i, Widget root) => Navigator(key: keys[i], onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => root));
+  Widget _nav(int i, Widget root) => Navigator(
+    key: keys[i],
+    onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => root),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -52,25 +56,87 @@ class _ShellState extends State<Shell> {
         }
       },
       child: Scaffold(
-        body: IndexedStack(index: tab, children: [
-          _nav(0, const HomeScreen()),
-          _nav(1, const CategoriesScreen()),
-          _nav(2, const MarketsScreen()),
-          _nav(3, const MyArticlesScreen()),
-          _nav(4, const AccountScreen()),
-        ]),
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).dividerTheme.color!))),
-          child: NavigationBar(
-            selectedIndex: tab,
-            onDestinationSelected: setTab,
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
-              NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Rubriques'),
-              NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Marchés'),
-              NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: 'Mes articles'),
-              NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Compte'),
-            ],
+        body: IndexedStack(
+          index: tab,
+          children: [_nav(0, const HomeScreen()), _nav(1, const CategoriesScreen()), _nav(2, const MarketsScreen()), _nav(3, const MyArticlesScreen()), _nav(4, const AccountScreen())],
+        ),
+        bottomNavigationBar: _FloatingNav(tab: tab, onTap: setTab),
+      ),
+    );
+  }
+}
+
+/// Barre de navigation flottante bleue (design « Cartes »).
+class _FloatingNav extends StatelessWidget {
+  final int tab;
+  final ValueChanged<int> onTap;
+  const _FloatingNav({required this.tab, required this.onTap});
+  static const items = [
+    (Icons.home_outlined, Icons.home_rounded, 'Accueil'),
+    (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Rubriques'),
+    (Icons.show_chart, Icons.show_chart, 'Marchés'),
+    (Icons.bookmark_border, Icons.bookmark, 'Mes articles'),
+    (Icons.person_outline, Icons.person, 'Compte'),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.pal.bg,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 10),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          child: Material(
+            color: context.isDark ? const Color(0xFF13244F) : GE.blue,
+            elevation: 8,
+            shadowColor: GE.blue.withValues(alpha: .5),
+            shape: const StadiumBorder(),
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  for (final (i, it) in items.indexed)
+                    Expanded(
+                      child: Semantics(
+                        selected: i == tab,
+                        button: true,
+                        label: it.$3,
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: () => onTap(i),
+                          child: ExcludeSemantics(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                                  decoration: BoxDecoration(color: i == tab ? Colors.white.withValues(alpha: .18) : Colors.transparent, borderRadius: BorderRadius.circular(20)),
+                                  child: Icon(i == tab ? it.$2 : it.$1, size: 23, color: i == tab ? Colors.white : const Color(0xFFB9C5EA)),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  it.$3,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.fade,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                    fontFamily: GE.sans,
+                                    fontSize: 11.5,
+                                    fontWeight: i == tab ? FontWeight.w700 : FontWeight.w600,
+                                    color: i == tab ? Colors.white : const Color(0xFFB9C5EA),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

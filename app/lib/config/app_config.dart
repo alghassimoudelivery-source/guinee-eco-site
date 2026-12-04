@@ -13,14 +13,7 @@ class AppConfig {
 
   /// Comptes officiels (laisser vide tant qu'ils ne sont pas connus : le bouton
   /// reste visible et affiche « lien à compléter »).
-  static const social = <String, String>{
-    'facebook': '',
-    'x': 'https://x.com/guinee_eco',
-    'tiktok': '',
-    'instagram': '',
-    'youtube': '',
-    'linkedin': '',
-  };
+  static const social = <String, String>{'facebook': '', 'x': 'https://x.com/guinee_eco', 'tiktok': '', 'instagram': '', 'youtube': '', 'linkedin': ''};
 
   static const contactEmail = 'Contact@guinee-eco.com';
   static const adsEmail = 'Pub@guinee-eco.com';

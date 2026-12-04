@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
 
 /// Newsletters : inscription par interrupteur.
 class NewslettersScreen extends StatelessWidget {
@@ -19,30 +20,40 @@ class NewslettersScreen extends StatelessWidget {
     final app = context.app;
     return Scaffold(
       appBar: AppBar(title: const Text('Newsletters')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(18, 18, 18, 30), children: [
-        Text('Recevez Guinée Eco dans votre boîte mail', style: TS.headline(context, 26)),
-        const SizedBox(height: 8),
-        Text(app.loggedIn ? 'Envoi à ${app.userEmail}.' : 'Gratuit. Connectez-vous pour choisir l\'adresse de réception.', style: TS.excerpt(context)),
-        const SizedBox(height: 14),
-        for (final l in letters)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.pal.line))),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.$2, style: TS.title(context, 18)),
-                  Text(l.$3, style: TS.kicker(context).copyWith(fontSize: 12.5)),
-                  const SizedBox(height: 4),
-                  Text(l.$4, style: TS.excerpt(context, 14)),
-                ]),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 30),
+        children: [
+          Text('Recevez Guinée Eco dans votre boîte mail', style: TS.headline(context, 26)),
+          const SizedBox(height: 8),
+          Text(app.loggedIn ? 'Envoi à ${app.userEmail}.' : 'Gratuit. Connectez-vous pour choisir l\'adresse de réception.', style: TS.excerpt(context)),
+          const SizedBox(height: 14),
+          for (final l in letters)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GeCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.$2, style: TS.title(context, 18)),
+                          Text(l.$3, style: TS.kicker(context).copyWith(fontSize: 12.5)),
+                          const SizedBox(height: 4),
+                          Text(l.$4, style: TS.excerpt(context, 14)),
+                        ],
+                      ),
+                    ),
+                    Switch(value: app.newsletters.contains(l.$1), onChanged: (_) => app.toggleNewsletter(l.$1)),
+                  ],
+                ),
               ),
-              Switch(value: app.newsletters.contains(l.$1), onChanged: (_) => app.toggleNewsletter(l.$1)),
-            ]),
-          ),
-        const SizedBox(height: 14),
-        Text('Vous pouvez vous désinscrire à tout moment grâce au lien présent dans chaque lettre.', style: TS.meta(context)),
-      ]),
+            ),
+          const SizedBox(height: 14),
+          Text('Vous pouvez vous désinscrire à tout moment grâce au lien présent dans chaque lettre.', style: TS.meta(context)),
+        ],
+      ),
     );
   }
 }

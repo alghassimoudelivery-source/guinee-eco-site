@@ -29,8 +29,7 @@ flutter:
   assets:
     - assets/data/
     - assets/illustrations/
-    - assets/brand/v3_light.svg
-    - assets/brand/v3_dark.svg
+    - assets/brand/logo-blanc.png
   fonts:
     - family: Archivo
       fonts:
@@ -58,24 +57,24 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/brand/icon-1024.png"
-  adaptive_icon_background: "#111111"
+  adaptive_icon_background: "#082F87"
   adaptive_icon_foreground: "assets/brand/icon-foreground-1024.png"
   remove_alpha_ios: true
   web:
     generate: true
     image_path: "assets/brand/icon-1024.png"
-    background_color: "#111111"
-    theme_color: "#00804F"
+    background_color: "#082F87"
+    theme_color: "#082F87"
 
 # Écran de démarrage natif (dart run flutter_native_splash:create)
 flutter_native_splash:
-  color: "#FFFFFF"
+  color: "#082F87"
   image: assets/brand/splash-symbol.png
-  color_dark: "#121212"
+  color_dark: "#061D52"
   image_dark: assets/brand/splash-symbol-dark.png
   android_12:
-    color: "#FFFFFF"
+    color: "#082F87"
     image: assets/brand/splash-symbol-android12.png
-    color_dark: "#121212"
+    color_dark: "#061D52"
     image_dark: assets/brand/splash-symbol-android12-dark.png
   web: true

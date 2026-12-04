@@ -29,44 +29,84 @@ class NotificationsScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Notifications'), bottom: const TabBar(tabs: [Tab(text: 'Reçues', height: 44), Tab(text: 'Réglages', height: 44)]), shape: const Border()),
-        body: TabBarView(children: [
-          ListView(children: [
-            for (final n in items)
-              InkWell(
-                onTap: () {
-                  app.markNotificationRead(n.$1);
-                  if (n.$5 == 0) {
-                    push(context, const LiveScreen());
-                  } else if (n.$5 > 0 && app.repo.byId(n.$5) != null) {
-                    openArticle(context, app.repo.byId(n.$5)!);
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                  decoration: BoxDecoration(color: app.readNotifications.contains(n.$1) ? null : context.pal.accent.withValues(alpha: .06), border: Border(bottom: BorderSide(color: context.pal.line))),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 6, right: 10), decoration: BoxDecoration(shape: BoxShape.circle, color: app.readNotifications.contains(n.$1) ? Colors.transparent : GE.red)),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(n.$2, style: TS.kicker(context).copyWith(color: n.$2 == 'DIRECT' ? GE.red : null)),
-                        const SizedBox(height: 2),
-                        Text(n.$3, style: TS.title(context, 16)),
-                        const SizedBox(height: 4),
-                        Text(n.$4, style: TS.meta(context)),
-                      ]),
+        appBar: AppBar(
+          title: const Text('Notifications'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Reçues', height: 44),
+              Tab(text: 'Réglages', height: 44),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              children: [
+                for (final n in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: GeCard(
+                      padding: EdgeInsets.zero,
+                      child: InkWell(
+                        onTap: () {
+                          app.markNotificationRead(n.$1);
+                          if (n.$5 == 0) {
+                            push(context, const LiveScreen());
+                          } else if (n.$5 > 0 && app.repo.byId(n.$5) != null) {
+                            openArticle(context, app.repo.byId(n.$5)!);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                          decoration: BoxDecoration(color: app.readNotifications.contains(n.$1) ? null : context.pal.accent.withValues(alpha: .07)),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                margin: const EdgeInsets.only(top: 6, right: 10),
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: app.readNotifications.contains(n.$1) ? Colors.transparent : GE.red),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(n.$2, style: TS.kicker(context).copyWith(color: n.$2 == 'DIRECT' ? GE.red : null)),
+                                    const SizedBox(height: 2),
+                                    Text(n.$3, style: TS.title(context, 16)),
+                                    const SizedBox(height: 4),
+                                    Text(n.$4, style: TS.meta(context)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ]),
-                ),
-              ),
-          ]),
-          ListView(padding: const EdgeInsets.all(16), children: [
-            for (final s in settings)
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(s.$2, style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(s.$3, style: TS.meta(context)), value: app.alerts[s.$1] ?? false, onChanged: (v) => app.setAlert(s.$1, v)),
-            const SizedBox(height: 12),
-            Text('Trois notifications par jour au maximum. Le service d\'envoi sera branché lors de la mise en ligne.', style: TS.meta(context)),
-          ]),
-        ]),
+                  ),
+              ],
+            ),
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                CardGroup([
+                  for (final s in settings)
+                    SwitchListTile(
+                      title: Text(s.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(s.$3, style: TS.meta(context)),
+                      value: app.alerts[s.$1] ?? false,
+                      onChanged: (v) => app.setAlert(s.$1, v),
+                    ),
+                ]),
+                const SizedBox(height: 12),
+                Text('Trois notifications par jour au maximum. Le service d\'envoi sera branché lors de la mise en ligne.', style: TS.meta(context)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -99,7 +99,7 @@ class LocalJsonRepository extends NewsRepository {
     home = HomeLayout(lead: h['lead'] as int, selection: ids('selection'), mines: ids('mines'), ideas: ids('ideas'), popular: ids('popular'));
     podcasts = [
       for (final p in h['podcasts'] as List)
-        if (byId(p['articleId'] as int) != null) Podcast(byId(p['articleId'] as int)!, p['duration'] as String)
+        if (byId(p['articleId'] as int) != null) Podcast(byId(p['articleId'] as int)!, p['duration'] as String),
     ];
   }
 }
@@ -148,7 +148,13 @@ class WordPressRepository extends LocalJsonRepository {
         );
       }).toList();
       if (articles.isNotEmpty) {
-        home = HomeLayout(lead: articles.first.id, selection: articles.skip(1).take(5).map((a) => a.id).toList(), mines: byCategory('mines').take(5).map((a) => a.id).toList(), ideas: byCategory('idees').take(2).map((a) => a.id).toList(), popular: articles.skip(6).take(5).map((a) => a.id).toList());
+        home = HomeLayout(
+          lead: articles.first.id,
+          selection: articles.skip(1).take(5).map((a) => a.id).toList(),
+          mines: byCategory('mines').take(5).map((a) => a.id).toList(),
+          ideas: byCategory('idees').take(2).map((a) => a.id).toList(),
+          popular: articles.skip(6).take(5).map((a) => a.id).toList(),
+        );
         podcasts = [];
       }
     } catch (_) {

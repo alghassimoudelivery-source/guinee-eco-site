@@ -16,32 +16,68 @@ void openArticle(BuildContext context, Article a) {
 
 void push(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
-/// Pastille jaune « Abonnés » (comme sur le site).
+/// Pastille bleue « Abonnés » (comme sur le site).
 class PremiumBadge extends StatelessWidget {
-  const PremiumBadge({super.key});
+  final bool onImage;
+  const PremiumBadge({super.key, this.onImage = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-        margin: const EdgeInsets.only(right: 6),
-        color: GE.yellow,
-        child: const Text('ABONNÉS', style: TextStyle(fontFamily: GE.sans, fontWeight: FontWeight.w700, fontSize: 10, color: GE.ink, letterSpacing: .3)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    margin: const EdgeInsets.only(right: 6),
+    decoration: BoxDecoration(color: onImage ? Colors.white : GE.blue2, borderRadius: BorderRadius.circular(20)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.lock, size: 10, color: onImage ? GE.blue2 : Colors.white),
+        const SizedBox(width: 3),
+        Text(
+          'Abonnés',
+          style: TextStyle(fontFamily: GE.sans, fontWeight: FontWeight.w700, fontSize: 10.5, color: onImage ? GE.blue2 : Colors.white),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Étiquette de rubrique en pastille (sur les images).
+class Tag extends StatelessWidget {
+  final String text;
+  const Tag(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(color: GE.blue2, borderRadius: BorderRadius.circular(20)),
+    child: Text(
+      text,
+      style: const TextStyle(fontFamily: GE.sans, fontWeight: FontWeight.w700, fontSize: 11.5, color: Colors.white),
+    ),
+  );
 }
 
 class Kicker extends StatelessWidget {
   final Article a;
   const Kicker(this.a, {super.key});
   @override
-  Widget build(BuildContext context) => Row(children: [
-        if (a.premium) const PremiumBadge(),
-        Flexible(child: Text(a.isPartner ? 'Contenu partenaire · ${a.sponsor}' : a.kicker, style: TS.kicker(context).copyWith(color: a.isPartner ? context.pal.mute : null), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      ]);
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (a.premium) const PremiumBadge(),
+      Flexible(
+        child: Text(
+          a.isPartner ? 'Partenaire · ${a.sponsor}' : a.kicker,
+          style: TS.kicker(context).copyWith(color: a.isPartner ? context.pal.mute : null),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ],
+  );
 }
 
 class BookmarkButton extends StatelessWidget {
   final Article a;
   final double size;
-  const BookmarkButton(this.a, {super.key, this.size = 22});
+  final Color? color;
+  const BookmarkButton(this.a, {super.key, this.size = 22, this.color});
   @override
   Widget build(BuildContext context) {
     final app = context.app;
@@ -50,7 +86,7 @@ class BookmarkButton extends StatelessWidget {
       tooltip: on ? 'Retirer de Mes articles' : 'Enregistrer dans Mes articles',
       iconSize: size,
       visualDensity: VisualDensity.compact,
-      icon: Icon(on ? Icons.bookmark : Icons.bookmark_border, color: on ? context.pal.accent : context.pal.mute),
+      icon: Icon(on ? Icons.bookmark : Icons.bookmark_border, color: color ?? (on ? context.pal.accent : context.pal.mute)),
       onPressed: () {
         app.toggleBookmark(a.id);
         ScaffoldMessenger.of(context)
@@ -61,53 +97,113 @@ class BookmarkButton extends StatelessWidget {
   }
 }
 
-/// Grande une : image, surtitre, titre, chapô.
-class LeadTile extends StatelessWidget {
-  final Article a;
-  const LeadTile(this.a, {super.key});
+/// Carte blanche arrondie.
+class GeCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+  final Color? color;
+  const GeCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.color});
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: () => openArticle(context, a),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Illustration(a.image, url: a.imageUrl, alt: a.imageAlt),
-          const SizedBox(height: 12),
-          Kicker(a),
-          const SizedBox(height: 6),
-          Text(a.title, style: TS.headline(context, 27)),
-          const SizedBox(height: 8),
-          Text(a.excerpt, style: TS.excerpt(context)),
-          const SizedBox(height: 6),
-          Row(children: [Expanded(child: Text('${a.author} · ${a.dateLabel}', style: TS.meta(context))), BookmarkButton(a)]),
-        ]),
-      );
+  Widget build(BuildContext context) => Material(
+    color: color ?? context.pal.card,
+    borderRadius: rCard,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: padding, child: child),
+    ),
+  );
 }
 
-/// Ligne d'article : texte à gauche, vignette à droite.
+/// Grande carte de une : image pleine, titre blanc sur dégradé.
+class LeadTile extends StatelessWidget {
+  final Article a;
+  final double height;
+  const LeadTile(this.a, {super.key, this.height = 360});
+  @override
+  Widget build(BuildContext context) => Material(
+    borderRadius: rCard,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => openArticle(context, a),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Illustration(a.image, url: a.imageUrl, height: height, alt: a.imageAlt),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x10000000), Color(0xD9000000)], stops: [0, .35, 1]),
+              ),
+            ),
+            Positioned(top: 4, right: 4, child: BookmarkButton(a, color: Colors.white)),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [if (a.premium) const PremiumBadge(onImage: true), Tag(a.isPartner ? 'Partenaire' : a.kicker)]),
+                  const SizedBox(height: 10),
+                  Text(
+                    a.title,
+                    style: const TextStyle(fontFamily: GE.display, fontWeight: FontWeight.w800, fontSize: 25, height: 1.06, color: Colors.white, letterSpacing: -.3),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('${a.author} · ${a.dateLabel}', style: const TextStyle(fontSize: 12.5, color: Color(0xFFDDDDDD))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Carte d'article : vignette arrondie à gauche, texte à droite.
 class ArticleRow extends StatelessWidget {
   final Article a;
-  final bool thumb;
   final bool excerpt;
-  const ArticleRow(this.a, {super.key, this.thumb = true, this.excerpt = false});
+  const ArticleRow(this.a, {super.key, this.excerpt = false});
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: () => openArticle(context, a),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => GeCard(
+    padding: const EdgeInsets.all(10),
+    onTap: () => openArticle(context, a),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: rSmall,
+          child: SizedBox(
+            width: 96,
+            height: 96,
+            child: Illustration(a.image, url: a.imageUrl, height: 96, alt: a.imageAlt),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 2, right: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Kicker(a),
                 const SizedBox(height: 4),
-                Text(a.title, style: TS.title(context)),
-                if (excerpt) ...[const SizedBox(height: 5), Text(a.excerpt, style: TS.excerpt(context, 14), maxLines: 3, overflow: TextOverflow.ellipsis)],
-                const SizedBox(height: 5),
-                Text(a.dateLabel, style: TS.meta(context)),
-              ]),
+                Text(a.title, style: TS.title(context), maxLines: 3, overflow: TextOverflow.ellipsis),
+                if (excerpt) ...[const SizedBox(height: 4), Text(a.excerpt, style: TS.excerpt(context, 13.5), maxLines: 2, overflow: TextOverflow.ellipsis)],
+                const SizedBox(height: 4),
+                Text(a.dateLabel, style: TS.meta(context).copyWith(fontSize: 11.5)),
+              ],
             ),
-            if (thumb) ...[const SizedBox(width: 14), SizedBox(width: 104, child: Illustration(a.image, url: a.imageUrl, aspect: 1.25, alt: a.imageAlt))],
-          ]),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class ArticleList extends StatelessWidget {
@@ -115,12 +211,18 @@ class ArticleList extends StatelessWidget {
   final bool excerpt;
   const ArticleList(this.items, {super.key, this.excerpt = false});
   @override
-  Widget build(BuildContext context) => Column(children: [
-        for (var i = 0; i < items.length; i++) ...[if (i > 0) const Divider(), ArticleRow(items[i], excerpt: excerpt)],
-      ]);
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final a in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: ArticleRow(a, excerpt: excerpt),
+        ),
+    ],
+  );
 }
 
-/// Titre de section avec filet noir au-dessus (style quotidien).
+/// Titre de section en Archivo, avec lien « Tout voir » en pastille.
 class SectionTitle extends StatelessWidget {
   final String text;
   final VoidCallback? onMore;
@@ -128,16 +230,32 @@ class SectionTitle extends StatelessWidget {
   final Color? color;
   const SectionTitle(this.text, {super.key, this.onMore, this.more = 'Tout voir', this.color});
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 26, bottom: 4),
-        padding: const EdgeInsets.only(top: 8),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: color ?? context.pal.ink, width: 2))),
-        child: Row(children: [
-          Expanded(child: Text(text, style: TS.section(context).copyWith(color: color))),
-          if (onMore != null)
-            InkWell(onTap: onMore, child: Padding(padding: const EdgeInsets.all(4), child: Text('$more ›', style: TextStyle(color: context.pal.accent, fontWeight: FontWeight.w700, fontSize: 13)))),
-        ]),
-      );
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24, bottom: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(text, style: TS.section(context).copyWith(color: color)),
+        ),
+        if (onMore != null)
+          Material(
+            color: context.pal.soft,
+            shape: pill,
+            child: InkWell(
+              customBorder: pill,
+              onTap: onMore,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Text(
+                  more,
+                  style: TextStyle(color: context.pal.accent, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Mini-courbe des cours.
@@ -145,16 +263,18 @@ class Sparkline extends StatelessWidget {
   final bool up;
   final int seed;
   final double width, height;
-  const Sparkline({super.key, required this.up, this.seed = 1, this.width = 64, this.height = 24});
+  final Color? color;
+  final bool fill;
+  const Sparkline({super.key, required this.up, this.seed = 1, this.width = 64, this.height = 24, this.color, this.fill = false});
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size(width, height), painter: _Spark(up ? context.pal.up : context.pal.down, up, seed));
+  Widget build(BuildContext context) => CustomPaint(size: Size(width, height), painter: _Spark(color ?? (up ? context.pal.up : context.pal.down), up, seed, fill));
 }
 
 class _Spark extends CustomPainter {
   final Color c;
-  final bool up;
+  final bool up, fill;
   final int seed;
-  _Spark(this.c, this.up, this.seed);
+  _Spark(this.c, this.up, this.seed, this.fill);
   @override
   void paint(Canvas canvas, Size s) {
     var r = seed * 7919 + 13;
@@ -165,18 +285,28 @@ class _Spark extends CustomPainter {
       pts.add(Offset(s.width * i / 11, s.height * (.12 + .76 * (trend * .7 + rnd() * .3))));
     }
     final path = Path()..addPolygon(pts, false);
-    canvas.drawPath(path, Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeJoin = StrokeJoin.round);
+    if (fill) {
+      final area = Path.from(path)
+        ..lineTo(s.width, s.height)
+        ..lineTo(0, s.height)
+        ..close();
+      canvas.drawPath(area, Paint()..color = c.withValues(alpha: .22));
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = c
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fill ? 3 : 2
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _Spark old) => old.c != c;
+  bool shouldRepaint(covariant _Spark old) => old.c != c || old.seed != seed;
 }
 
-/// Bandeau des cours sous l'en-tête.
+/// Bandeau des cours (dans l'en-tête bleu).
 class Ticker extends StatelessWidget {
   final VoidCallback? onTap;
   const Ticker({super.key, this.onTap});
@@ -185,20 +315,30 @@ class Ticker extends StatelessWidget {
     final q = context.app.repo.quotes.take(6).toList();
     return InkWell(
       onTap: onTap,
-      child: Container(
-        height: 34,
-        color: context.pal.soft,
+      child: SizedBox(
+        height: 30,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: q.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 18),
+          separatorBuilder: (_, _) => const SizedBox(width: 16),
           itemBuilder: (c, i) => Center(
-            child: Text.rich(TextSpan(style: TextStyle(fontSize: 12.5, color: c.pal.ink), children: [
-              TextSpan(text: '${q[i].name} ', style: const TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: '${q[i].value} '),
-              TextSpan(text: q[i].change, style: TextStyle(color: q[i].up ? c.pal.up : c.pal.down, fontWeight: FontWeight.w600)),
-            ])),
+            child: Text.rich(
+              TextSpan(
+                style: const TextStyle(fontSize: 12.5, color: Colors.white),
+                children: [
+                  TextSpan(
+                    text: '${q[i].name} ',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  TextSpan(text: '${q[i].value} '),
+                  TextSpan(
+                    text: q[i].change,
+                    style: TextStyle(color: q[i].up ? const Color(0xFF5FE3A1) : const Color(0xFFFF9A9A), fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -225,33 +365,69 @@ class AdSlot extends StatelessWidget {
     };
     final c = cr[kind]!;
     final big = format == '300×250';
+    final bg = kind == 'abo' || kind == 'media' ? GE.blue : GE.blueDeep;
+    final btn = Container(
+      padding: EdgeInsets.symmetric(horizontal: big ? 16 : 12, vertical: big ? 9 : 7),
+      decoration: const ShapeDecoration(color: Colors.white, shape: pill),
+      child: Text(
+        c.$3,
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: big ? 14 : 12, color: GE.blue),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
-      child: Column(children: [
-        Text('Publicité', style: TS.meta(context).copyWith(fontSize: 11)),
-        const SizedBox(height: 4),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(big ? 18 : 10),
-          decoration: BoxDecoration(color: kind == 'abo' ? GE.ink : (kind == 'mk' ? const Color(0xFF0F3D2C) : GE.green), border: const Border(bottom: BorderSide(color: GE.yellow, width: 4))),
-          child: big
-              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const GeSymbol(size: 36, ink: Colors.white),
-                  const SizedBox(height: 10),
-                  Text(c.$1, style: const TextStyle(fontFamily: GE.display, fontWeight: FontWeight.w800, fontSize: 20, color: Colors.white)),
-                  const SizedBox(height: 6),
-                  Text(c.$2, style: const TextStyle(color: Color(0xFFDDDDDD), fontSize: 14)),
-                  const SizedBox(height: 12),
-                  Container(color: GE.yellow, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), child: Text(c.$3, style: const TextStyle(fontWeight: FontWeight.w700, color: GE.ink))),
-                ])
-              : Row(children: [
-                  const GeSymbol(size: 28, ink: Colors.white),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(c.$1, style: const TextStyle(fontFamily: GE.display, fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white))),
-                  Container(color: GE.yellow, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), child: Text(c.$3, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: GE.ink))),
-                ]),
-        ),
-      ]),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 6, bottom: 4),
+            child: Text('Publicité', style: TS.meta(context).copyWith(fontSize: 11)),
+          ),
+          ClipRRect(
+            borderRadius: rCard,
+            child: Container(
+              color: bg,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(big ? 18 : 12),
+                    child: big
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const GeSymbol(size: 38, ink: Colors.white),
+                              const SizedBox(height: 10),
+                              Text(
+                                c.$1,
+                                style: const TextStyle(fontFamily: GE.display, fontWeight: FontWeight.w800, fontSize: 22, color: Colors.white),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(c.$2, style: const TextStyle(color: Color(0xFFD5DDF5), fontSize: 14)),
+                              const SizedBox(height: 14),
+                              btn,
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              const GeSymbol(size: 28, ink: Colors.white),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  c.$1,
+                                  style: const TextStyle(fontFamily: GE.display, fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
+                                ),
+                              ),
+                              btn,
+                            ],
+                          ),
+                  ),
+                  const FlagStripe(height: 4),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -271,29 +447,51 @@ Future<void> showShareSheet(BuildContext context, Article a) {
   return showModalBottomSheet(
     context: context,
     showDragHandle: true,
-    backgroundColor: context.pal.bg,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (c) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Partager l\'article', style: TS.section(c)),
-          const SizedBox(height: 4),
-          Text(a.title, style: TS.meta(c), maxLines: 2, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 16),
-          Wrap(spacing: 14, runSpacing: 14, children: [
-            for (final s in targets) _ShareTarget(icon: SocialIcon(s.$1, size: 24, color: s.$1 == 'x' && c.isDark ? Colors.white : null), label: s.$2, onTap: () => launchUrl(Uri.parse(s.$3), mode: LaunchMode.externalApplication)),
-            _ShareTarget(icon: Icon(Icons.mail_outline, color: c.pal.ink), label: 'E-mail', onTap: () => launchUrl(Uri.parse('mailto:?subject=$t&body=$u'))),
-            _ShareTarget(
-                icon: Icon(Icons.link, color: c.pal.ink),
-                label: 'Copier',
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: url));
-                  Navigator.pop(c);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lien copié')));
-                }),
-            _ShareTarget(icon: Icon(Icons.ios_share, color: c.pal.ink), label: 'Autres', onTap: () => Share.share('${a.title}\n$url', subject: a.title)),
-          ]),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Partager l\'article', style: TS.section(c)),
+            const SizedBox(height: 4),
+            Text(a.title, style: TS.meta(c), maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              children: [
+                for (final s in targets)
+                  _ShareTarget(
+                    icon: SocialIcon(s.$1, size: 24, color: s.$1 == 'x' && c.isDark ? Colors.white : null),
+                    label: s.$2,
+                    onTap: () => launchUrl(Uri.parse(s.$3), mode: LaunchMode.externalApplication),
+                  ),
+                _ShareTarget(
+                  icon: Icon(Icons.mail_outline, color: c.pal.ink),
+                  label: 'E-mail',
+                  onTap: () => launchUrl(Uri.parse('mailto:?subject=$t&body=$u')),
+                ),
+                _ShareTarget(
+                  icon: Icon(Icons.link, color: c.pal.ink),
+                  label: 'Copier',
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: url));
+                    Navigator.pop(c);
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lien copié')));
+                  },
+                ),
+                _ShareTarget(
+                  icon: Icon(Icons.ios_share, color: c.pal.ink),
+                  label: 'Autres',
+                  onTap: () => Share.share('${a.title}\n$url', subject: a.title),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -306,30 +504,48 @@ class _ShareTarget extends StatelessWidget {
   const _ShareTarget({required this.icon, required this.label, required this.onTap});
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 70,
-          child: Column(children: [
-            Container(width: 52, height: 52, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: context.pal.soft), child: icon),
-            const SizedBox(height: 6),
-            Text(label, style: const TextStyle(fontSize: 12)),
-          ]),
-        ),
-      );
+    onTap: onTap,
+    borderRadius: rSmall,
+    child: SizedBox(
+      width: 70,
+      child: Column(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(borderRadius: rSmall, color: context.pal.soft),
+            child: icon,
+          ),
+          const SizedBox(height: 6),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
+    ),
+  );
 }
 
-/// Bouton jaune « S'abonner ».
+/// Bouton « S'abonner » : bleu (ou blanc sur fond bleu avec [onBlue]).
 class SubscribeButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String label;
   final bool compact;
-  const SubscribeButton({super.key, required this.onPressed, this.label = 'S\'abonner', this.compact = false});
+  final bool onBlue;
+  const SubscribeButton({super.key, required this.onPressed, this.label = 'S\'abonner', this.compact = false, this.onBlue = false});
   @override
   Widget build(BuildContext context) => FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: GE.yellow, foregroundColor: GE.ink, minimumSize: compact ? const Size(0, 34) : const Size(48, 50), padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20)),
-        onPressed: onPressed,
-        child: Text(label, style: TextStyle(fontSize: compact ? 13 : 15, fontWeight: FontWeight.w700)),
-      );
+    style: FilledButton.styleFrom(
+      backgroundColor: onBlue ? Colors.white : GE.blue2,
+      foregroundColor: onBlue ? GE.blue : Colors.white,
+      minimumSize: compact ? const Size(0, 36) : const Size(48, 50),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 22),
+    ),
+    onPressed: onPressed,
+    child: Text(
+      label,
+      style: TextStyle(fontSize: compact ? 13 : 15, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 /// Écran simple de texte (mentions, confidentialité…).
@@ -339,17 +555,61 @@ class TextPage extends StatelessWidget {
   const TextPage({super.key, required this.title, required this.sections});
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          for (final s in sections) ...[
-            if (s.$1.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12, bottom: 6), child: Text(s.$1, style: TS.title(context, 19))),
-            Text(s.$2, style: TS.excerpt(context, 15.5)),
-            const SizedBox(height: 8),
-          ],
-          const SizedBox(height: 20),
-          const MadeBy(),
-        ]),
-      );
+    appBar: AppBar(title: Text(title)),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        GeCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final s in sections) ...[
+                if (s.$1.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 6),
+                    child: Text(s.$1, style: TS.title(context, 19)),
+                  ),
+                Text(s.$2, style: TS.excerpt(context, 15.5)),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const MadeBy(),
+      ],
+    ),
+  );
 }
 
 String get contactLine => '${AppConfig.contactEmail} · ${AppConfig.phone}';
+
+/// Groupe de lignes dans une carte arrondie, séparées par un filet.
+class CardGroup extends StatelessWidget {
+  final List<Widget> children;
+  const CardGroup(this.children, {super.key});
+  @override
+  Widget build(BuildContext context) => GeCard(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Column(
+      children: [
+        for (final (i, c) in children.indexed) ...[if (i > 0) Divider(indent: 16, endIndent: 16, color: context.pal.line), c],
+      ],
+    ),
+  );
+}
+
+/// Pastille d'icône ronde (bleu clair).
+class IconBubble extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  const IconBubble(this.icon, {super.key, this.color});
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(color: color ?? context.pal.soft, shape: BoxShape.circle),
+    child: Icon(icon, size: 21, color: color != null ? Colors.white : context.pal.accent),
+  );
+}

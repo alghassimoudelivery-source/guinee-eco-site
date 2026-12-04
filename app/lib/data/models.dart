@@ -28,23 +28,23 @@ class Article {
   });
 
   factory Article.fromJson(Map<String, dynamic> j) => Article(
-        id: j['id'] as int,
-        slug: j['slug'] as String,
-        category: j['category'] as String,
-        kicker: j['kicker'] as String,
-        title: j['title'] as String,
-        excerpt: j['excerpt'] as String,
-        image: j['image'] as String,
-        imageAlt: (j['imageAlt'] ?? '') as String,
-        dateLabel: j['dateLabel'] as String,
-        date: j['date'] == null ? null : DateTime.tryParse(j['date'] as String),
-        author: j['author'] as String,
-        tag: j['tag'] as String,
-        premium: (j['premium'] ?? false) as bool,
-        sponsor: j['sponsor'] as String?,
-        sponsorUrl: j['sponsorUrl'] as String?,
-        body: (j['body'] as List).cast<String>(),
-      );
+    id: j['id'] as int,
+    slug: j['slug'] as String,
+    category: j['category'] as String,
+    kicker: j['kicker'] as String,
+    title: j['title'] as String,
+    excerpt: j['excerpt'] as String,
+    image: j['image'] as String,
+    imageAlt: (j['imageAlt'] ?? '') as String,
+    dateLabel: j['dateLabel'] as String,
+    date: j['date'] == null ? null : DateTime.tryParse(j['date'] as String),
+    author: j['author'] as String,
+    tag: j['tag'] as String,
+    premium: (j['premium'] ?? false) as bool,
+    sponsor: j['sponsor'] as String?,
+    sponsorUrl: j['sponsorUrl'] as String?,
+    body: (j['body'] as List).cast<String>(),
+  );
 
   /// Adresse publique de l'article (format WordPress /AAAA/MM/JJ/slug/).
   String get url {

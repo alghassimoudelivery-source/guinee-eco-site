@@ -21,29 +21,52 @@ class CategoriesScreen extends StatelessWidget {
         title: const Text('Rubriques'),
         actions: [IconButton(tooltip: 'Rechercher', icon: const Icon(Icons.search), onPressed: () => push(context, const SearchScreen()))],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        for (final c in repo.categories)
-          InkWell(
-            onTap: () => push(context, CategoryPage(slug: c.slug)),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.pal.line))),
-              child: Row(children: [
-                Container(width: 4, height: 22, color: context.pal.accent),
-                const SizedBox(width: 12),
-                Expanded(child: Text(c.name, style: TS.title(context, 18))),
-                if (app.favoriteCategories.contains(c.slug)) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.star, size: 18, color: GE.yellow)),
-                Text('${repo.byCategory(c.slug).length}', style: TS.meta(context)),
-                Icon(Icons.chevron_right, color: context.pal.mute),
-              ]),
-            ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.1,
+            children: [
+              for (final (i, c) in repo.categories.indexed)
+                GeCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+                  onTap: () => push(context, CategoryPage(slug: c.slug)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 22,
+                            height: 5,
+                            decoration: BoxDecoration(color: [GE.blue2, GE.red, GE.yellow, GE.flagGreen][i % 4], borderRadius: BorderRadius.circular(3)),
+                          ),
+                          const Spacer(),
+                          if (app.favoriteCategories.contains(c.slug)) const Icon(Icons.star, size: 16, color: GE.yellow),
+                        ],
+                      ),
+                      const Spacer(),
+                      Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TS.title(context, 15)),
+                      Text('${repo.byCategory(c.slug).length} article${repo.byCategory(c.slug).length > 1 ? 's' : ''}', style: TS.meta(context).copyWith(fontSize: 11.5)),
+                    ],
+                  ),
+                ),
+            ],
           ),
-        const SectionTitle('Rendez-vous'),
-        _Tile(Icons.sensors, 'Direct', 'Suivez l\'actualité minute par minute', () => push(context, const LiveScreen())),
-        _Tile(Icons.schedule, 'En continu', 'Tous les articles, du plus récent au plus ancien', () => push(context, const LatestScreen())),
-        _Tile(Icons.headphones, 'Podcasts et vidéos', 'Écouter et regarder l\'économie guinéenne', () => push(context, const MediaScreen())),
-        _Tile(Icons.mail_outline, 'Newsletters', 'La matinale, les marchés, les mines…', () => push(context, const NewslettersScreen())),
-      ]),
+          const SectionTitle('Rendez-vous'),
+          CardGroup([
+            _Tile(Icons.sensors, 'Direct', 'Suivez l\'actualité minute par minute', () => push(context, const LiveScreen())),
+            _Tile(Icons.schedule, 'En continu', 'Tous les articles, du plus récent au plus ancien', () => push(context, const LatestScreen())),
+            _Tile(Icons.headphones, 'Podcasts et vidéos', 'Écouter et regarder l\'économie guinéenne', () => push(context, const MediaScreen())),
+            _Tile(Icons.mail_outline, 'Newsletters', 'La matinale, les marchés, les mines…', () => push(context, const NewslettersScreen())),
+          ]),
+        ],
+      ),
     );
   }
 }
@@ -55,11 +78,10 @@ class _Tile extends StatelessWidget {
   const _Tile(this.icon, this.title, this.sub, this.onTap);
   @override
   Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Container(width: 42, height: 42, color: context.pal.soft, child: Icon(icon, color: context.pal.accent)),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(sub, style: TS.meta(context)),
-        trailing: Icon(Icons.chevron_right, color: context.pal.mute),
-        onTap: onTap,
-      );
+    leading: IconBubble(icon, color: icon == Icons.sensors ? GE.red : null),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: Text(sub, style: TS.meta(context)),
+    trailing: Icon(Icons.chevron_right, color: context.pal.mute),
+    onTap: onTap,
+  );
 }

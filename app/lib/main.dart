@@ -52,8 +52,7 @@ class _GuineeEcoAppState extends State<GuineeEcoApp> {
             duration: const Duration(milliseconds: 450),
             child: !_splashDone
                 ? const SplashScreen(key: ValueKey('splash'))
-                : deepLink(state) ??
-                    (state.onboardingDone ? const Shell(key: ValueKey('shell')) : const OnboardingScreen(key: ValueKey('onboarding'))),
+                : deepLink(state) ?? (state.onboardingDone ? const Shell(key: ValueKey('shell')) : const OnboardingScreen(key: ValueKey('onboarding'))),
           ),
         ),
       ),
